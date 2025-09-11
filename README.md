@@ -44,13 +44,13 @@ supportai/
 ## Architecture
 ```mermaid
 flowchart LR
-  A[Streamlit UI] -->|POST /ask| B(FastAPI)
-  B --> C[HyDE (short hypothetical answer)]
+  A[Streamlit UI] -->|POST /ask| B(FastAPI API)
+  B --> C[HyDE: hypothetical answer]
   C --> D[Embeddings]
-  D --> E[(Vector Index: NumPy cosine)]
-  E --> F[Top-k Chunks]
-  F --> G[Answer Composer (with citation rules)]
-  G -->|answer + [doc_id#chunk]| A
+  D --> E[Vector index: cosine]
+  E --> F[Top-k chunks]
+  F --> G[Answer composer with citations]
+  G -->|answer + citations| A
 ````
 
 ---
