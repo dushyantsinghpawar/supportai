@@ -24,3 +24,7 @@ pipe = RAGPipeline(chunked)
 def ask(req: AskRequest):
     answer, expanded, cites = pipe.ask(req.question, k=req.k)
     return AskResponse(answer=answer, expanded_query=expanded, cites=cites)
+
+@app.get("/health")
+def health():
+    return {"status": "ok"}
