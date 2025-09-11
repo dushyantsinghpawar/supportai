@@ -1,4 +1,3 @@
-```markdown
 # SupportAI — Local RAG (Ollama/Gemini) with FastAPI + Streamlit
 
 SupportAI is a small, production-style Retrieval-Augmented Generation (RAG) demo. It ingests policy documents, retrieves the most relevant chunks, uses a short HyDE step to improve recall, and composes a grounded answer with inline `[doc_id#chunk]` citations. It runs fully local with Ollama, or you can switch to Gemini via a `.env` setting.
@@ -57,7 +56,7 @@ flowchart LR
 
 ## Setup
 
-### 0) Prerequisites
+### Prerequisites
 
 * Conda (e.g., Miniforge) and Python 3.11
 * Ollama installed and running for local mode, or a Gemini API key
@@ -222,9 +221,4 @@ Response
 
 ## License
 
-MIT (add a LICENSE file if you want to open-source).
-
-```
-
-If you want any tweaks (different model defaults, an explicit License file, or a short “Recording” section) say the word and I’ll add them.
-```
+MIT — see [LICENSE](LICENSE).
