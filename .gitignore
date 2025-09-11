@@ -1,0 +1,32 @@
+# env / secrets
+.env
+.env.*
+*.env
+
+# python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.egg-info/
+.venv/
+venv/
+.envrc
+
+# tools / caches
+.ipynb_checkpoints/
+.pytest_cache/
+.dist/
+build/
+dist/
+
+# editors / OS
+.DS_Store
+.vscode/
+.idea/
+
+# streamlit
+.streamlit/
+
+# logs
+*.log

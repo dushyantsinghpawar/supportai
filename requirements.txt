@@ -1,0 +1,10 @@
+fastapi
+uvicorn
+pydantic
+faiss-cpu
+numpy
+streamlit
+rich
+ollama>=0.3.0
+google-generativeai
+python-dotenv
