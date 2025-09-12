@@ -1,16 +1,19 @@
-from pydantic import BaseModel
+# app/types.py
 from typing import List, Optional
+from pydantic import BaseModel
 
 class AskRequest(BaseModel):
     question: str
     k: int = 4
 
-class Chunk(BaseModel):
+class Cite(BaseModel):
     doc_id: str
     text: str
-    score: float
+    score: float                 # legacy (same as sim)
+    sim: Optional[float] = None  # cosine similarity from retrieval
+    rerank_score: Optional[float] = None  # cross-encoder score
 
 class AskResponse(BaseModel):
     answer: str
-    cites: List[Chunk]
-    expanded_query: Optional[str] = None
+    expanded_query: str
+    cites: List[Cite]
