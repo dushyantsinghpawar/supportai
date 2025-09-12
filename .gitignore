@@ -31,3 +31,6 @@ dist/
 *.log
 .env
 .env.*
+
+# Eval outputs
+out/

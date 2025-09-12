@@ -1,12 +1,12 @@
 # app/rag_pipeline.py
-from typing import List, Tuple
+from typing import List, Tuple, Optional
 import os
 import math
 import logging
 
 from .vectorstore import VectorStore
 from .llm import generate
-from .retrievers.bm25 import BM25Retriever  # NEW
+from .retrievers.bm25 import BM25Retriever
 
 logger = logging.getLogger("uvicorn.error")
 
@@ -21,6 +21,9 @@ RERANK_CANDIDATES: int = int(os.getenv("RERANK_CANDIDATES", "24"))
 USE_BM25: bool = os.getenv("USE_BM25", "true").lower() == "true"
 BM25_CANDIDATES: int = int(os.getenv("BM25_CANDIDATES", "50"))
 RRF_K: int = int(os.getenv("RRF_K", "60"))  # reciprocal rank fusion hyperparam
+
+# Optional CE-based pruning: drop citations too far below the top CE score
+CE_MARGIN: float = float(os.getenv("CE_MARGIN", "8.0"))  # typical range 6–12
 
 # ----------------------------
 # Prompts
@@ -53,36 +56,48 @@ class RAGPipeline:
       - Grounded answering with inline citations
 
     You can override env toggles per instance via __init__:
-      use_reranker: bool | None
-      rerank_model: str | None
-      rerank_candidates: int | None
+      use_bm25: Optional[bool]
+      use_reranker: Optional[bool]
+      rerank_model: Optional[str]
+      rerank_candidates: Optional[int]
     """
 
     def __init__(
         self,
         base_docs: List[Tuple[str, str]],
-        use_reranker: bool | None = None,
-        rerank_model: str | None = None,
-        rerank_candidates: int | None = None,
+        use_reranker: Optional[bool] = None,
+        rerank_model: Optional[str] = None,
+        rerank_candidates: Optional[int] = None,
+        use_bm25: Optional[bool] = None,
     ):
+        # ----------------------------
         # Dense vector store
+        # ----------------------------
         self.vs = VectorStore()
         self.vs.add_documents(base_docs)
         self.vs.build()
 
-        # BM25 lexical index (optional)
+        # ----------------------------
+        # BM25 lexical index (override-aware)
+        # ----------------------------
         self._bm25 = None
-        if USE_BM25:
+        eff_use_bm25 = USE_BM25 if use_bm25 is None else bool(use_bm25)
+        if eff_use_bm25:
             bm25 = BM25Retriever()
             bm25.add_documents(base_docs)
             bm25.build()
             self._bm25 = bm25
-            logger.info("BM25 enabled (RRF_K=%d, BM25_CANDIDATES=%d)", RRF_K, BM25_CANDIDATES)
+            logger.info(
+                "BM25 enabled (override-aware) (RRF_K=%d, BM25_CANDIDATES=%d)",
+                RRF_K, BM25_CANDIDATES
+            )
         else:
-            logger.info("BM25 disabled")
+            logger.info("BM25 disabled (override-aware)")
 
-        # Effective reranker settings (env defaults, constructor can override)
-        eff_use_reranker = USE_RERANKER if use_reranker is None else use_reranker
+        # ----------------------------
+        # Reranker settings (override-aware)
+        # ----------------------------
+        eff_use_reranker = USE_RERANKER if use_reranker is None else bool(use_reranker)
         eff_model = RERANK_MODEL if rerank_model is None else rerank_model
         self._rerank_candidates = (
             RERANK_CANDIDATES if rerank_candidates is None else int(rerank_candidates)
@@ -90,7 +105,7 @@ class RAGPipeline:
 
         self._reranker = None
         if eff_use_reranker:
-            from .rerankers.cross_encoder import CrossEncoderReranker  # type: ignore
+            from .rerankers.cross_encoder import CrossEncoderReranker  # lazy import
             self._reranker = CrossEncoderReranker(model_name=eff_model)
             logger.info("Reranker enabled (override-aware): %s", eff_model)
         else:
@@ -101,16 +116,17 @@ class RAGPipeline:
     # ----------------------------
     def ask(self, question: str, k: int = 4):
         """
-        HyDE -> hybrid retrieval (dense + BM25) -> RRF fusion -> (optional CE rerank) -> answer.
+        HyDE -> hybrid retrieval (dense + BM25) -> RRF fusion
+             -> (optional CE rerank) -> grounded answer.
 
         Returns:
             answer: str
             expanded_query (HyDE text): str
             cites: List[{
                 "doc_id": str,
-                "text": str,          # preview
-                "score": float,       # retrieval score (fused if hybrid)
-                "sim": float,         # alias same as score for backward compat
+                "text": str,           # preview
+                "score": float,        # retrieval score (fused if hybrid)
+                "sim": float,          # alias of score for backward compat
                 "rerank_score": float | None  # cross-encoder score if reranker is on
             }]
         """
@@ -119,26 +135,25 @@ class RAGPipeline:
         # 1) HyDE expansion (low temperature for stability)
         hyde_text = generate(HYDE_PROMPT.format(q=question), temperature=0.2)
 
-        # 2) Dense retrieval with HyDE-expanded query
+        # 2) Dense retrieval on HyDE-expanded query
         retrieval_k = max(8, k * 2, self._rerank_candidates if self._reranker else 0)
         dense_hits = self.vs.search(hyde_text, k=retrieval_k)  # [(doc_id, text, score)]
         logger.info("dense_hits=%d", len(dense_hits))
 
-        # 3) BM25 retrieval on the ORIGINAL question (lexical is better on raw text)
+        # 3) BM25 retrieval on the ORIGINAL question (lexical pairs better with raw)
         bm25_hits = []
         if self._bm25:
             bm25_k = max(8, k * 3, BM25_CANDIDATES)
             bm25_hits = self._bm25.search(question, k=bm25_k)
             logger.info("bm25_hits=%d", len(bm25_hits))
 
-        # 4) RRF fusion of dense + BM25
+        # 4) RRF fusion (dense + BM25) or dense-only if BM25 disabled
         if self._bm25:
-            fused = self._rrf_fuse(dense_hits, bm25_hits, k=max(retrieval_k, BM25_CANDIDATES))
+            candidates = self._rrf_fuse(dense_hits, bm25_hits, k=max(retrieval_k, BM25_CANDIDATES))
             logger.info(
                 "fused_top3: %s",
-                [(f[0], round(float(f[2]), 3)) for f in fused[:3]],
+                [(c[0], round(float(c[2]), 3)) for c in candidates[:3]]
             )
-            candidates = fused
         else:
             candidates = dense_hits
 
@@ -158,8 +173,13 @@ class RAGPipeline:
             except Exception:
                 logger.exception("Reranker failed; falling back to fused ordering")
 
-        # 6) Trim to top-k after (re)ranking
+        # 6) Trim to top-k and (optionally) drop weak cites by CE margin
         topk = pool[:k]
+        if self._reranker and topk and len(topk[0]) >= 4:
+            top_ce = float(topk[0][3])
+            filtered = [t for t in topk if (len(t) >= 4 and (top_ce - float(t[3])) <= CE_MARGIN)]
+            if filtered:
+                topk = filtered[:k]
 
         # 7) Build compact, newline-safe source block
         src_block = self._build_sources_block(topk, max_chars=600)
@@ -170,19 +190,16 @@ class RAGPipeline:
         # 9) Package citations (safe floats; expose both fused score and rerank_score)
         cites = []
         for item in topk:
-            # item can be (doc_id, text, score) OR (doc_id, text, score, rerank_score)
             doc_id, txt = item[0], item[1]
             score = self._safe_float(item[2]) if len(item) >= 3 else 0.0
             rerank_score = self._safe_float(item[3]) if len(item) >= 4 else None
-            cites.append(
-                {
-                    "doc_id": doc_id,
-                    "text": txt[:350],
-                    "score": score,   # retrieval (fused) score
-                    "sim": score,     # alias for backward compatibility
-                    "rerank_score": rerank_score,
-                }
-            )
+            cites.append({
+                "doc_id": doc_id,
+                "text": txt[:350],
+                "score": score,     # retrieval (fused) score
+                "sim": score,       # alias for backward compatibility
+                "rerank_score": rerank_score,
+            })
 
         return answer, hyde_text, cites
 
