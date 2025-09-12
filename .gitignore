@@ -1,6 +1,5 @@
 # env / secrets
 .env
-.env.*
 *.env
 
 # python
@@ -30,3 +29,5 @@ dist/
 
 # logs
 *.log
+.env
+.env.*
