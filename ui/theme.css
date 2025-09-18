@@ -1,0 +1,67 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+/* Global */
+* { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; }
+#MainMenu, header, footer { visibility: hidden; }
+.main { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh; }
+.block-container { padding-top: 2rem; padding-bottom: 3rem; max-width: 900px; }
+
+/* Hero */
+.hero { text-align: center; padding: 3rem 0 2rem; color: white; margin-bottom: 2rem; }
+.hero h1 {
+  font-size: 3.5rem; font-weight: 700; margin-bottom: 0.5rem;
+  background: linear-gradient(45deg, #ffffff, #e0e7ff);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+  text-shadow: 0 4px 15px rgba(0,0,0,0.1);
+}
+.hero p { font-size: 1.25rem; font-weight: 400; opacity: 0.9; margin-bottom: 0; }
+
+/* Cards */
+.card { background: rgba(255,255,255,0.95); backdrop-filter: blur(20px); border: 1px solid rgba(255,255,255,0.2);
+  border-radius: 20px; padding: 2rem; box-shadow: 0 20px 40px rgba(0,0,0,0.1); margin: 1.5rem 0; transition: .3s; }
+.card:hover { transform: translateY(-2px); box-shadow: 0 25px 50px rgba(0,0,0,0.15); }
+
+/* Inputs */
+.stTextArea textarea {
+  font-size: 16px !important; line-height: 1.6 !important;
+  border: 2px solid rgba(37,99,235,0.3) !important; border-radius: 16px !important; padding: 1.25rem !important;
+  background: rgba(255,255,255,0.95) !important; backdrop-filter: blur(20px) !important; transition: .3s !important;
+  color: #1f2937 !important; box-shadow: 0 4px 20px rgba(0,0,0,0.08) !important;
+}
+.stTextArea textarea:focus {
+  border-color: #accent-color !important;
+  box-shadow: 0 0 0 4px rgba(37,99,235,0.15), 0 8px 30px rgba(0,0,0,0.12) !important;
+  transform: translateY(-2px) !important;
+}
+
+/* Buttons */
+.stButton button {
+  background: #accent-color !important; color: #fff !important; border: none !important; border-radius: 14px !important;
+  padding: 1rem 2.5rem !important; font-weight: 600 !important; font-size: 16px !important;
+  box-shadow: 0 8px 25px rgba(37,99,235,0.4), 0 4px 12px rgba(0,0,0,0.15) !important; transition: .3s !important;
+}
+.stButton button:hover { opacity: 0.95; transform: translateY(-2px) scale(1.01); }
+
+/* Answer */
+.answer { background: linear-gradient(135deg, rgba(255,255,255,0.95), rgba(248,250,252,0.95));
+  backdrop-filter: blur(20px); border: 1px solid rgba(37,99,235,0.1); border-radius: 20px; padding: 2rem; margin: 1.5rem 0;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.08); position: relative; overflow: hidden; }
+.answer::before {
+  content:''; position:absolute; top:0; left:0; right:0; height:4px;
+  background: linear-gradient(90deg, #accent-color, #7c3aed, #ec4899); border-radius: 20px 20px 0 0;
+}
+.meta { background: rgba(255,255,255,0.6); backdrop-filter: blur(10px); border: 1px solid rgba(37,99,235,0.1);
+  border-radius: 12px; padding: 1rem; font-size: 14px; color: #6b7280; margin-top: 1rem; }
+
+/* Citations */
+.cite { background: rgba(255,255,255,0.7); border: 1px solid rgba(37,99,235,0.15); border-radius: 12px;
+  padding: 1rem; margin: 0.5rem 0; transition: .3s; backdrop-filter: blur(10px); }
+.cite:hover { transform: translateX(4px); border-color: rgba(37,99,235,0.3); box-shadow: 0 4px 15px rgba(37,99,235,0.1); }
+.cite .id { background: linear-gradient(45deg, #accent-color, #7c3aed); color: white; padding: 6px 12px; border-radius: 20px;
+  font-size: 12px; font-weight: 600; font-family: 'Monaco', monospace; display: inline-block; margin-bottom: .5rem; }
+.cite .snippet { font-size: 14px; color: #6b7280; line-height: 1.5; font-style: italic; margin: .5rem 0; }
+.cite .badge { background: rgba(37,99,235,0.1); color: #accent-color; padding: 4px 8px; border-radius: 12px; font-size: 11px; font-weight: 600; margin-right: .5rem; }
+
+/* Tokens replaced at runtime: #accent-color, #success-color, #error-color, #warning-color */
+.animate-fade-in { animation: fadeIn .6s ease-out; }
+@keyframes fadeIn { from {opacity:0; transform: translateY(20px);} to {opacity:1; transform: translateY(0);} }

@@ -1,0 +1,18 @@
+app:
+  title: "SupportAI — Papers"
+  subtitle: "Upload PDFs. Ask questions. Get cited answers."
+  api_url: "http://127.0.0.1:8000"
+
+branding:
+  accent_color: "#2563eb"   # blue
+  success_color: "#10b981"  # green
+  error_color: "#ef4444"    # red
+  warning_color: "#f59e0b"  # amber
+
+defaults:
+  k: 4
+  use_bm25: true
+  use_reranker: true
+  show_scores: false
+  debug: false
+  stream_response: false

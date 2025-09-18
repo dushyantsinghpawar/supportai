@@ -1,3 +1,12 @@
 question,gold_doc,gold_phrase
 How can students appeal academic probation?,academic_policies.txt,appeal
 What are advising office hours?,advising_guide.txt,office hours
+How long does the appeals committee take to review?,academic_policies.txt,monthly
+Who should students meet after being placed on probation?,academic_policies.txt,advisor
+Can students submit a second appeal if the first is denied?,academic_policies.txt,re-appeal
+How many credits can advisors approve for overloads?,advising_guide.txt,3 credits
+How do advisors handle policy exceptions?,advising_guide.txt,Associate Dean
+Are virtual appointments available with advisors?,advising_guide.txt,virtual
+How are appeal results delivered to students?,academic_policies.txt,email
+What documents should students bring to advising?,advising_guide.txt,unofficial transcripts
+What is the minimum GPA to avoid probation?,academic_policies.txt,2.0

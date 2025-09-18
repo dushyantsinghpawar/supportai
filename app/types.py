@@ -1,17 +1,18 @@
-# app/types.py
-from typing import List, Optional
+from typing import Optional, List
 from pydantic import BaseModel
 
 class AskRequest(BaseModel):
     question: str
     k: int = 4
+    use_bm25: Optional[bool] = None
+    use_reranker: Optional[bool] = None
 
 class Cite(BaseModel):
     doc_id: str
     text: str
-    score: float                 # legacy (same as sim)
-    sim: Optional[float] = None  # cosine similarity from retrieval
-    rerank_score: Optional[float] = None  # cross-encoder score
+    score: float
+    sim: float
+    rerank_score: Optional[float] = None
 
 class AskResponse(BaseModel):
     answer: str

@@ -1,13 +1,39 @@
-fastapi
-uvicorn
-pydantic
-faiss-cpu
-numpy
-streamlit
-rich
-ollama>=0.3.0
-google-generativeai
-python-dotenv
-rank-bm25>=0.2.2
-torch>=2.2
-transformers>=4.42
+# ============== Core API & Server ==============
+fastapi==0.111.0
+uvicorn[standard]==0.30.1
+python-dotenv==1.0.1
+pydantic==2.8.2
+requests==2.32.3
+python-multipart==0.0.9    # file uploads
+
+# ============== UI ==============
+streamlit==1.36.0
+PyYAML==6.0.1
+
+# ============== Numeric Stack (macOS/py3.11 safe pins) ==============
+numpy==1.26.4
+scipy==1.11.4
+scikit-learn==1.3.2
+
+# ============== HF / NLP Stack (pins avoid import clashes) ==============
+transformers==4.41.2
+tokenizers<=0.19.1
+accelerate>=0.28.0,<1
+safetensors>=0.4.2,<0.5
+
+# CPU-only PyTorch (needed for the cross-encoder reranker)
+torch==2.3.1 ; platform_system == "Darwin" and platform_machine == "arm64"
+torch>=2.2,<2.4 ; platform_system != "Darwin" or platform_machine != "arm64"
+
+# ============== Providers ==============
+ollama==0.3.1                 # local LLM/embeddings client
+google-generativeai==0.7.2    # Gemini
+
+# ============== Retrieval helpers ==============
+rank-bm25==0.2.2              # BM25 retriever
+
+# ============== Documents / PDFs ==============
+pypdf==4.3.1
+
+# (Optional convenience)
+tqdm==4.66.4
