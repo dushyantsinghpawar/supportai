@@ -1,67 +1,313 @@
+/* Load Inter with sensible fallbacks */
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
 
-/* Global */
-* { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; }
-#MainMenu, header, footer { visibility: hidden; }
-.main { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh; }
-.block-container { padding-top: 2rem; padding-bottom: 3rem; max-width: 900px; }
+/* -------------------------------------------------------------------------- */
+/* Variables                                                                  */
+/* -------------------------------------------------------------------------- */
+:root {
+  /* Primary brand color. Your Streamlit app can overwrite this inline. */
+  --accent-color: #2563eb;  /* fallback */
+  --accent: var(--accent-color);
 
-/* Hero */
-.hero { text-align: center; padding: 3rem 0 2rem; color: white; margin-bottom: 2rem; }
+  /* Status colors */
+  --success-color: #16a34a;
+  --error-color:   #dc2626;
+  --warning-color: #d97706;
+
+  /* Foreground and surfaces */
+  --text-color: #111827;
+  --muted-text: #6b7280;
+  --surface: rgba(255,255,255,0.95);
+  --surface-soft: rgba(255,255,255,0.7);
+  --backdrop-blur: 20px;
+
+  /* Layout */
+  --radius-lg: 20px;
+  --radius-md: 14px;
+  --radius-sm: 12px;
+}
+
+/* Optional dark scheme support */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --text-color: #e5e7eb;
+    --muted-text: #9ca3af;
+    --surface: rgba(17,24,39,0.7);
+    --surface-soft: rgba(31,41,55,0.6);
+  }
+}
+
+/* -------------------------------------------------------------------------- */
+/* Global                                                                     */
+/* -------------------------------------------------------------------------- */
+* {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+}
+
+#MainMenu, header, footer { visibility: hidden; }
+
+.main {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  min-height: 100vh;
+}
+
+.block-container {
+  padding-top: 2rem;
+  padding-bottom: 3rem;
+  max-width: 900px;
+  color: var(--text-color);
+}
+
+/* -------------------------------------------------------------------------- */
+/* Hero                                                                        */
+/* -------------------------------------------------------------------------- */
+.hero {
+  text-align: center;
+  padding: 3rem 0 2rem;
+  color: white;
+  margin-bottom: 2rem;
+}
+
 .hero h1 {
-  font-size: 3.5rem; font-weight: 700; margin-bottom: 0.5rem;
+  font-size: 3.5rem;
+  font-weight: 700;
+  margin-bottom: 0.5rem;
   background: linear-gradient(45deg, #ffffff, #e0e7ff);
-  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
   text-shadow: 0 4px 15px rgba(0,0,0,0.1);
 }
-.hero p { font-size: 1.25rem; font-weight: 400; opacity: 0.9; margin-bottom: 0; }
 
-/* Cards */
-.card { background: rgba(255,255,255,0.95); backdrop-filter: blur(20px); border: 1px solid rgba(255,255,255,0.2);
-  border-radius: 20px; padding: 2rem; box-shadow: 0 20px 40px rgba(0,0,0,0.1); margin: 1.5rem 0; transition: .3s; }
-.card:hover { transform: translateY(-2px); box-shadow: 0 25px 50px rgba(0,0,0,0.15); }
-
-/* Inputs */
-.stTextArea textarea {
-  font-size: 16px !important; line-height: 1.6 !important;
-  border: 2px solid rgba(37,99,235,0.3) !important; border-radius: 16px !important; padding: 1.25rem !important;
-  background: rgba(255,255,255,0.95) !important; backdrop-filter: blur(20px) !important; transition: .3s !important;
-  color: #1f2937 !important; box-shadow: 0 4px 20px rgba(0,0,0,0.08) !important;
+.hero p {
+  font-size: 1.25rem;
+  font-weight: 400;
+  opacity: 0.9;
+  margin-bottom: 0;
 }
+
+/* -------------------------------------------------------------------------- */
+/* Cards                                                                       */
+/* -------------------------------------------------------------------------- */
+.card {
+  background: var(--surface);
+  backdrop-filter: blur(var(--backdrop-blur));
+  border: 1px solid rgba(255,255,255,0.2);
+  border-radius: var(--radius-lg);
+  padding: 2rem;
+  box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+  margin: 1.5rem 0;
+  transition: transform .3s, box-shadow .3s;
+}
+
+.card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 25px 50px rgba(0,0,0,0.15);
+}
+
+/* -------------------------------------------------------------------------- */
+/* Inputs                                                                      */
+/* -------------------------------------------------------------------------- */
+.stTextArea textarea {
+  font-size: 16px !important;
+  line-height: 1.6 !important;
+  border: 2px solid color-mix(in srgb, var(--accent-color) 30%, transparent) !important;
+  border-radius: 16px !important;
+  padding: 1.25rem !important;
+  background: var(--surface) !important;
+  backdrop-filter: blur(var(--backdrop-blur)) !important;
+  transition: .3s !important;
+  color: #1f2937 !important;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.08) !important;
+}
+
 .stTextArea textarea:focus {
-  border-color: #accent-color !important;
-  box-shadow: 0 0 0 4px rgba(37,99,235,0.15), 0 8px 30px rgba(0,0,0,0.12) !important;
+  border-color: var(--accent-color) !important;
+  box-shadow:
+    0 0 0 4px color-mix(in srgb, var(--accent-color) 15%, transparent),
+    0 8px 30px rgba(0,0,0,0.12) !important;
   transform: translateY(-2px) !important;
 }
 
-/* Buttons */
+/* -------------------------------------------------------------------------- */
+/* Buttons                                                                     */
+/* -------------------------------------------------------------------------- */
 .stButton button {
-  background: #accent-color !important; color: #fff !important; border: none !important; border-radius: 14px !important;
-  padding: 1rem 2.5rem !important; font-weight: 600 !important; font-size: 16px !important;
-  box-shadow: 0 8px 25px rgba(37,99,235,0.4), 0 4px 12px rgba(0,0,0,0.15) !important; transition: .3s !important;
+  background: var(--accent-color) !important;
+  color: #fff !important;
+  border: none !important;
+  border-radius: var(--radius-md) !important;
+  padding: 1rem 2.5rem !important;
+  font-weight: 600 !important;
+  font-size: 16px !important;
+  box-shadow:
+    0 8px 25px color-mix(in srgb, var(--accent-color) 40%, transparent),
+    0 4px 12px rgba(0,0,0,0.15) !important;
+  transition: transform .3s, opacity .3s, box-shadow .3s !important;
 }
-.stButton button:hover { opacity: 0.95; transform: translateY(-2px) scale(1.01); }
 
-/* Answer */
-.answer { background: linear-gradient(135deg, rgba(255,255,255,0.95), rgba(248,250,252,0.95));
-  backdrop-filter: blur(20px); border: 1px solid rgba(37,99,235,0.1); border-radius: 20px; padding: 2rem; margin: 1.5rem 0;
-  box-shadow: 0 10px 30px rgba(0,0,0,0.08); position: relative; overflow: hidden; }
+.stButton button:hover {
+  opacity: 0.95;
+  transform: translateY(-2px) scale(1.01);
+}
+
+/* -------------------------------------------------------------------------- */
+/* Answer container                                                            */
+/* -------------------------------------------------------------------------- */
+.answer {
+  background: linear-gradient(135deg, var(--surface), rgba(248,250,252,0.95));
+  backdrop-filter: blur(var(--backdrop-blur));
+  border: 1px solid color-mix(in srgb, var(--accent-color) 10%, transparent);
+  border-radius: var(--radius-lg);
+  padding: 2rem;
+  margin: 1.5rem 0;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+  position: relative;
+  overflow: hidden;
+}
+
 .answer::before {
-  content:''; position:absolute; top:0; left:0; right:0; height:4px;
-  background: linear-gradient(90deg, #accent-color, #7c3aed, #ec4899); border-radius: 20px 20px 0 0;
+  content:'';
+  position:absolute;
+  top:0; left:0; right:0;
+  height:4px;
+  background: linear-gradient(90deg, var(--accent-color), #7c3aed, #ec4899);
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
 }
-.meta { background: rgba(255,255,255,0.6); backdrop-filter: blur(10px); border: 1px solid rgba(37,99,235,0.1);
-  border-radius: 12px; padding: 1rem; font-size: 14px; color: #6b7280; margin-top: 1rem; }
 
-/* Citations */
-.cite { background: rgba(255,255,255,0.7); border: 1px solid rgba(37,99,235,0.15); border-radius: 12px;
-  padding: 1rem; margin: 0.5rem 0; transition: .3s; backdrop-filter: blur(10px); }
-.cite:hover { transform: translateX(4px); border-color: rgba(37,99,235,0.3); box-shadow: 0 4px 15px rgba(37,99,235,0.1); }
-.cite .id { background: linear-gradient(45deg, #accent-color, #7c3aed); color: white; padding: 6px 12px; border-radius: 20px;
-  font-size: 12px; font-weight: 600; font-family: 'Monaco', monospace; display: inline-block; margin-bottom: .5rem; }
-.cite .snippet { font-size: 14px; color: #6b7280; line-height: 1.5; font-style: italic; margin: .5rem 0; }
-.cite .badge { background: rgba(37,99,235,0.1); color: #accent-color; padding: 4px 8px; border-radius: 12px; font-size: 11px; font-weight: 600; margin-right: .5rem; }
+.meta {
+  background: var(--surface-soft);
+  backdrop-filter: blur(10px);
+  border: 1px solid color-mix(in srgb, var(--accent-color) 10%, transparent);
+  border-radius: var(--radius-sm);
+  padding: 1rem;
+  font-size: 14px;
+  color: var(--muted-text);
+  margin-top: 1rem;
+}
 
-/* Tokens replaced at runtime: #accent-color, #success-color, #error-color, #warning-color */
+/* -------------------------------------------------------------------------- */
+/* Citations                                                                   */
+/* -------------------------------------------------------------------------- */
+.cite {
+  background: var(--surface-soft);
+  border: 1px solid color-mix(in srgb, var(--accent-color) 15%, transparent);
+  border-radius: var(--radius-sm);
+  padding: 1rem;
+  margin: 0.5rem 0;
+  transition: transform .3s, box-shadow .3s, border-color .3s;
+  backdrop-filter: blur(10px);
+}
+
+.cite:hover {
+  transform: translateX(4px);
+  border-color: color-mix(in srgb, var(--accent-color) 30%, transparent);
+  box-shadow: 0 4px 15px color-mix(in srgb, var(--accent-color) 10%, transparent);
+}
+
+.cite .id {
+  background: linear-gradient(45deg, var(--accent-color), #7c3aed);
+  color: white;
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  display: inline-block;
+  margin-bottom: .5rem;
+}
+
+.cite .snippet {
+  font-size: 14px;
+  color: var(--muted-text);
+  line-height: 1.5;
+  font-style: italic;
+  margin: .5rem 0;
+}
+
+.cite .badge {
+  background: color-mix(in srgb, var(--accent-color) 10%, transparent);
+  color: var(--accent-color);
+  padding: 4px 8px;
+  border-radius: 12px;
+  font-size: 11px;
+  font-weight: 600;
+  margin-right: .5rem;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Animations                                                                  */
+/* -------------------------------------------------------------------------- */
 .animate-fade-in { animation: fadeIn .6s ease-out; }
 @keyframes fadeIn { from {opacity:0; transform: translateY(20px);} to {opacity:1; transform: translateY(0);} }
+
+/* ----- Force the question dialog (textarea) to be white ----- */
+.stTextArea textarea {
+  background: #ffffff !important;      /* white box */
+  color: #111827 !important;            /* dark text for contrast */
+  border: 2px solid rgba(17,24,39,0.12) !important;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.06) !important;
+}
+
+.stTextArea textarea::placeholder {
+  color: #6b7280 !important;            /* softer placeholder */
+  opacity: 1 !important;
+}
+
+/* Optional: white input for single-line fields too */
+.stTextInput input {
+  background: #ffffff !important;
+  color: #111827 !important;
+  border: 2px solid rgba(17,24,39,0.12) !important;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.06) !important;
+}
+
+/* Keep the same focus style with your accent */
+.stTextArea textarea:focus,
+.stTextInput input:focus {
+  border-color: var(--accent-color) !important;
+  box-shadow:
+    0 0 0 4px color-mix(in srgb, var(--accent-color) 15%, transparent),
+    0 8px 30px rgba(0,0,0,0.12) !important;
+  transform: translateY(-2px);
+}
+
+/* Make the typing caret obvious in the dialog box */
+.stTextArea textarea {
+  caret-color: var(--accent-color) !important;   /* visible cursor */
+}
+
+/* Optional: improve selection visibility while typing */
+.stTextArea textarea::selection {
+  background: color-mix(in srgb, var(--accent-color) 25%, #c7d2fe);
+  color: #111827;
+}
+
+/* Optional: keep placeholder readable and out of the way on focus */
+.stTextArea textarea:focus::placeholder {
+  opacity: 0.55;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Error / Delete Feedback                                                    */
+/* -------------------------------------------------------------------------- */
+
+/* Target error-style messages inside the doc library (Streamlit alerts) */
+.stAlert {
+  border-radius: 12px !important;
+  padding: 1rem 1.25rem !important;
+  margin-top: 0.5rem !important;
+  font-size: 14px !important;
+  font-weight: 500 !important;
+  line-height: 1.5;
+  color: #991b1b !important;  /* dark red text */
+  background: #fee2e2 !important;  /* soft red background */
+  border: 1px solid #fecaca !important; /* subtle border */
+  box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+}
+
+/* Make sure buttons and alerts have consistent spacing */
+.stAlert + .stButton,
+.stButton + .stAlert {
+  margin-top: 0.75rem !important;
+}

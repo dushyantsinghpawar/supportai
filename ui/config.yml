@@ -1,18 +1,69 @@
+# =============================================================================
+# SupportAI - Academic Branch Configuration
+# =============================================================================
+# This file sets academic-focused defaults for demos and evaluations.
+# ui/app.py merges these with safe built-in defaults and supports env overrides.
+# =============================================================================
+
 app:
-  title: "SupportAI — Papers"
-  subtitle: "Upload PDFs. Ask questions. Get cited answers."
+  title: "SupportAI"
+  subtitle: "Ask academic documents. Get cited answers."
+  # Env override: SUPPORTAI_API_URL
   api_url: "http://127.0.0.1:8000"
+  features:
+    enable_uploads: true
+    show_citations: true
+    show_latency: true
+    allow_context_download: false
 
 branding:
-  accent_color: "#2563eb"   # blue
-  success_color: "#10b981"  # green
-  error_color: "#ef4444"    # red
-  warning_color: "#f59e0b"  # amber
+  accent_color: "#2563eb"
+  footer_note: "Academic evaluation build"
 
-defaults:
-  k: 4
-  use_bm25: true
-  use_reranker: true
-  show_scores: false
-  debug: false
-  stream_response: false
+documents:
+  cache_dir: ".supportai_cache"
+  max_upload_mb: 50
+  mime_types:
+    - application/pdf
+    - text/plain
+    - text/markdown
+
+retrieval:
+  chunk_size: 1000
+  chunk_overlap: 150
+  top_k: 6
+  min_score: 0.15
+  query_rewrite:
+    enabled: true
+    # options: hyde, multiquery, none
+    strategy: "hyde"
+
+generation:
+  max_tokens: 800
+  temperature: 0.2
+  require_citations: true
+  refuse_without_sources: true
+
+evaluation:
+  enabled: true
+  output_dir: "eval_runs"
+  # optional path to a question set for offline testing
+  question_set_path: ""
+
+logging:
+  # options: DEBUG, INFO, WARNING, ERROR
+  level: "INFO"
+  file: "logs/supportai.log"
+  rotate_mb: 5
+  backups: 5
+
+caching:
+  enabled: true
+  # options: per_session, global
+  scope: "per_session"
+  ttl_seconds: 900
+
+security:
+  require_auth: false
+  # redact document text in logs if any logging is enabled
+  redact_logs: true
