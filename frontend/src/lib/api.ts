@@ -1,6 +1,12 @@
 import type { Cite } from "./types";
 
-const API_URL = import.meta.env.VITE_API_URL ?? "http://localhost:8000";
+// In dev, the Vite server (5173) and API (8000) are different origins, so
+// default to localhost:8000. In production the built frontend is served by
+// the same FastAPI process as the API (see app/main.py's StaticFiles mount),
+// so default to "" (relative path) to always hit the current origin —
+// hardcoding localhost:8000 here would bake in a call to the *browser's*
+// machine, not the deployed server.
+const API_URL = import.meta.env.VITE_API_URL ?? (import.meta.env.DEV ? "http://localhost:8000" : "");
 
 export interface HistoryTurn {
   question: string;

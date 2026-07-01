@@ -1,8 +1,13 @@
 import type { Cite } from "./types";
 
-// Matches [doc_id#chunkN] or (doc_id#chunkN) — the LLM doesn't always follow
-// the bracket instruction in the prompt, so both enclosures are accepted.
-const CITATION_RE = /[(\[]([\w./-]+#chunk\d+)[)\]]/g;
+// Matches a whole [..] or (..) enclosure that contains at least one
+// doc_id#chunkN — the LLM doesn't always follow the bracket instruction in
+// the prompt, so both enclosures are accepted. The inner group is permissive
+// because the LLM sometimes packs multiple citations into one enclosure,
+// comma-separated (e.g. "[a.txt#chunk1, b.txt#chunk2]"); DOC_ID_RE below
+// pulls each one out individually.
+const CITATION_RE = /[(\[]([^)\]]*#chunk\d+[^)\]]*)[)\]]/g;
+const DOC_ID_RE = /[\w./-]+#chunk\d+/g;
 
 export function humanizeDocId(docId: string): string {
   const name = docId.split("#")[0].replace(/\.[^/.]+$/, "");
@@ -35,8 +40,10 @@ export function segmentAnswer(answer: string, cites: Cite[]): AnswerSegment[] {
       const text = answer.slice(lastIndex, start).replace(/\s+$/, "");
       if (text) segments.push({ type: "text", value: text });
     }
-    const n = indexOf.get(match[1]);
-    if (n) segments.push({ type: "citation", n });
+    for (const idMatch of match[1].matchAll(DOC_ID_RE)) {
+      const n = indexOf.get(idMatch[0]);
+      if (n) segments.push({ type: "citation", n });
+    }
     lastIndex = start + match[0].length;
   }
   if (lastIndex < answer.length) segments.push({ type: "text", value: answer.slice(lastIndex) });
