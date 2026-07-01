@@ -1,3 +1,24 @@
 question,gold_doc,gold_phrase
 How can students appeal academic probation?,academic_policies.txt,appeal
+Who reviews academic probation appeals and how often?,academic_policies.txt,monthly
+What happens if a probation appeal is denied?,academic_policies.txt,re-appeal
 What are advising office hours?,advising_guide.txt,office hours
+How many credits can an advisor approve for a course overload?,advising_guide.txt,3 credits
+Who handles policy exceptions beyond an advisor?,advising_guide.txt,Associate Dean
+What GPA do I need to keep my FAFSA aid?,financial_aid.txt,2.0 GPA
+How do I appeal a financial aid suspension?,financial_aid.txt,SAP appeal
+When does financial aid disburse after the term starts?,financial_aid.txt,two weeks
+What is the deadline to drop a class without it showing on my transcript?,course_registration.txt,5 business days
+How does the course waitlist work?,course_registration.txt,waitlist
+Can a department chair override a course prerequisite?,course_registration.txt,override
+How long can I take a leave of absence?,leave_of_absence.txt,two consecutive terms
+What do I need to do to come back from an LOA?,leave_of_absence.txt,30 days
+Does a leave of absence affect my financial aid?,leave_of_absence.txt,pauses financial aid
+How do I dispute a final grade I think is wrong?,grading_appeals.txt,grade appeal
+What's the difference between a grade appeal and a probation appeal?,grading_appeals.txt,separate from academic probation appeals
+Who do I contact to reset my password?,tech_support.txt,IT helpdesk
+Do I need a VPN to access library databases off campus?,tech_support.txt,VPN
+What happens to assignment deadlines during an LMS outage?,tech_support.txt,extended
+Are first-year students required to live on campus?,housing_policy.txt,required to live on campus
+How do I request a room change?,housing_policy.txt,room change
+When do I need to move out of the dorms if I go on a leave of absence?,housing_policy.txt,5 days

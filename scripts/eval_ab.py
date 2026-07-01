@@ -11,13 +11,16 @@ question, gold_doc, gold_phrase
 Writes results to out/eval_results_<timestamp>.csv and prints a summary.
 """
 
-import csv, os, time, pathlib
+import csv
+import time
+import pathlib
 from typing import List, Tuple, Dict, Any
 
 from app.ingest import load_texts, chunk_text
 from app.rag_pipeline import RAGPipeline  # uses current .env for BM25 etc.
 
 K = 4  # top-k to evaluate
+
 
 def build_corpus() -> List[Tuple[str, str]]:
     out = []
@@ -26,17 +29,21 @@ def build_corpus() -> List[Tuple[str, str]]:
             out.append((f"{doc_id}#chunk{i+1}", chunk))
     return out
 
+
 def load_rows(csv_path: str) -> List[Dict[str, str]]:
     with open(csv_path, newline="", encoding="utf-8") as f:
         r = csv.DictReader(f)
         rows = []
         for row in r:
-            rows.append({
-                "question": row.get("question","").strip(),
-                "gold_doc": row.get("gold_doc","").strip(),
-                "gold_phrase": row.get("gold_phrase","").strip(),
-            })
+            rows.append(
+                {
+                    "question": row.get("question", "").strip(),
+                    "gold_doc": row.get("gold_doc", "").strip(),
+                    "gold_phrase": row.get("gold_phrase", "").strip(),
+                }
+            )
         return rows
+
 
 def run_pipe(pipe: RAGPipeline, rows: List[Dict[str, str]], tag: str) -> List[Dict[str, Any]]:
     results = []
@@ -44,15 +51,18 @@ def run_pipe(pipe: RAGPipeline, rows: List[Dict[str, str]], tag: str) -> List[Di
         q = row["question"]
         ans, expanded, cites = pipe.ask(q, k=K)
         doc_ids = [c["doc_id"] for c in cites]
-        results.append({
-            "variant": tag,
-            "question": q,
-            "doc_ids": "|".join(doc_ids),
-            "answer": ans,
-            "expanded_query": expanded,
-            "cites_json": str(cites),
-        })
+        results.append(
+            {
+                "variant": tag,
+                "question": q,
+                "doc_ids": "|".join(doc_ids),
+                "answer": ans,
+                "expanded_query": expanded,
+                "cites_json": str(cites),
+            }
+        )
     return results
+
 
 def score(results: List[Dict[str, Any]], rows: List[Dict[str, str]]) -> Dict[str, Any]:
     # index by (variant, question)
@@ -81,8 +91,10 @@ def score(results: List[Dict[str, Any]], rows: List[Dict[str, str]]) -> Dict[str
         }
     return metrics
 
+
 def main():
     import argparse
+
     ap = argparse.ArgumentParser()
     ap.add_argument("csv_path")
     args = ap.parse_args()
@@ -100,19 +112,23 @@ def main():
     all_res = res_dense + res_rerank
     m = score(all_res, rows)
 
-    out_dir = pathlib.Path("out"); out_dir.mkdir(parents=True, exist_ok=True)
+    out_dir = pathlib.Path("out")
+    out_dir.mkdir(parents=True, exist_ok=True)
     ts = time.strftime("%Y%m%d-%H%M%S")
     out_csv = out_dir / f"eval_results_{ts}.csv"
     with open(out_csv, "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
-        w.writerow(["variant","question","doc_ids","answer"])
+        w.writerow(["variant", "question", "doc_ids", "answer"])
         for r in all_res:
             w.writerow([r["variant"], r["question"], r["doc_ids"], r["answer"]])
 
     print("Wrote:", out_csv)
     print("\nSummary:")
     for v, stats in m.items():
-        print(f"  {v:6s}  n={stats['n']:3d}  doc_hit@{K}={stats[f'doc_hit@{K}']:.3f}  phrase_hit={stats['phrase_hit']:.3f}")
+        doc_hit = stats[f"doc_hit@{K}"]
+        phrase_hit = stats["phrase_hit"]
+        print(f"  {v:6s}  n={stats['n']:3d}  doc_hit@{K}={doc_hit:.3f}  phrase_hit={phrase_hit:.3f}")
+
 
 if __name__ == "__main__":
     main()

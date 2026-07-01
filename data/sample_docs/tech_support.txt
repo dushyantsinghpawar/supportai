@@ -1,0 +1,8 @@
+IT Helpdesk Support:
+The IT helpdesk handles password resets, VPN access, and learning management system (LMS) login issues. Password resets require two-factor verification via the student's enrolled phone number.
+
+VPN Access:
+Off-campus students need VPN access to reach library databases and licensed software. VPN credentials are issued automatically at enrollment and expire if a student is inactive for two terms.
+
+LMS Outages:
+Planned LMS maintenance windows are posted to the IT status page 48 hours in advance. Assignment deadlines affected by an outage are extended by the outage duration.

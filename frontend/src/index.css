@@ -1,0 +1,15 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ink: #223843; /* Jet Black — primary text, wordmark */
+  --color-platinum: #eff1f3; /* Platinum — page background */
+  --color-mist: #dbd3d8; /* Dust Grey — borders */
+  --color-sand: #d8b4a0; /* Desert Sand — secondary accent (inline citations) */
+  --color-clay: #d77a61; /* Burnt Peach — primary accent (CTAs, source numbers) */
+}
+
+@layer base {
+  body {
+    @apply bg-platinum text-ink antialiased;
+  }
+}

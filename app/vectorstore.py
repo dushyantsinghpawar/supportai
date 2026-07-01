@@ -3,6 +3,7 @@ from typing import List, Tuple
 import numpy as np
 from .embeddings import embed_texts
 
+
 class VectorStore:
     def __init__(self):
         self.docs: List[Tuple[str, str]] = []

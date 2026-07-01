@@ -3,6 +3,7 @@ from typing import List, Tuple
 from rank_bm25 import BM25Okapi
 import re
 
+
 def _basic_tokenize(text: str) -> List[str]:
     # lowercase, strip punctuation-ish, split on whitespace
     text = text.lower()
@@ -10,11 +11,13 @@ def _basic_tokenize(text: str) -> List[str]:
     text = re.sub(r"[^a-z0-9\s]+", " ", text)
     return text.split()
 
+
 class BM25Retriever:
     """
     Lightweight BM25 retriever over chunked docs.
     API mirrors VectorStore.search: returns [(doc_id, text, score)].
     """
+
     def __init__(self) -> None:
         self.doc_ids: List[str] = []
         self.texts: List[str] = []

@@ -6,12 +6,14 @@ from transformers import AutoTokenizer, AutoModelForSequenceClassification
 
 logger = logging.getLogger("uvicorn.error")
 
+
 class CrossEncoderReranker:
     """
     Cross-encoder reranker.
     Returns tuples (doc_id, text, sim, rerank_score) sorted by rerank_score desc.
     Works with 1-logit (regression) or 2-logit (binary) heads.
     """
+
     def __init__(
         self,
         model_name: str = "BAAI/bge-reranker-base",
@@ -49,17 +51,17 @@ class CrossEncoderReranker:
         if logits.ndim == 1:
             s = logits
         elif logits.shape[1] == 1:
-            s = logits[:, 0]          # regression head
+            s = logits[:, 0]  # regression head
         elif logits.shape[1] == 2:
-            s = logits[:, 1]          # positive class
+            s = logits[:, 1]  # positive class
         else:
-            s = logits.mean(dim=-1)   # fallback
+            s = logits.mean(dim=-1)  # fallback
         return s.detach().cpu().float().tolist()
 
     def score(self, query: str, passages: List[str]) -> List[float]:
         out: List[float] = []
         for i in range(0, len(passages), self.batch_size):
-            batch = passages[i:i + self.batch_size]
+            batch = passages[i : i + self.batch_size]
             out.extend(self._score_batch(query, batch))
         return out
 
@@ -73,12 +75,11 @@ class CrossEncoderReranker:
             return []
 
         texts = [t for _, t, _ in candidates]
-        sims  = [float(s) for _, _, s in candidates]
         ce_scores = self.score(query, texts)
 
         # Debug: log a quick view of scores flowing through
         if ce_scores:
-            sample = [round(float(x), 3) for x in ce_scores[:min(3, len(ce_scores))]]
+            sample = [round(float(x), 3) for x in ce_scores[: min(3, len(ce_scores))]]
             logger.info("CE scores (first %d): %s", len(sample), sample)
         else:
             logger.info("CE scores empty for query: %s", query)

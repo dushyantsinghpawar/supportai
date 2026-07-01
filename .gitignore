@@ -24,8 +24,8 @@ dist/
 .vscode/
 .idea/
 
-# streamlit
-.streamlit/
+# streamlit (config.toml is intentionally tracked for the app theme)
+.streamlit/secrets.toml
 
 # logs
 *.log

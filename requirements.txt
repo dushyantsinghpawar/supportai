@@ -1,9 +1,9 @@
 fastapi
 uvicorn
 pydantic
-faiss-cpu
 numpy
-streamlit
+streamlit>=1.36
+requests
 rich
 ollama>=0.3.0
 google-generativeai

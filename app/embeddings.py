@@ -9,6 +9,7 @@ PROVIDER = os.getenv("PROVIDER", "ollama").lower()
 
 if PROVIDER == "ollama":
     from ollama import Client
+
     OLLAMA_BASE = os.getenv("OLLAMA_BASE_URL", "http://localhost:11434")
     EMB_MODEL = os.getenv("EMB_MODEL_OLLAMA", "nomic-embed-text")
     _client = Client(host=OLLAMA_BASE)
@@ -28,8 +29,9 @@ if PROVIDER == "ollama":
 
 elif PROVIDER == "gemini":
     import google.generativeai as genai
+
     genai.configure(api_key=os.getenv("GEMINI_API_KEY"))
-    EMB_MODEL = os.getenv("EMB_MODEL_GEMINI", "text-embedding-004")
+    EMB_MODEL = os.getenv("EMB_MODEL_GEMINI", "models/gemini-embedding-001")
 
     def embed_texts(texts: List[str]) -> np.ndarray:
         vecs = []
