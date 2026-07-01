@@ -18,7 +18,7 @@ It's also more than a single-shot Q&A demo: non-question messages ("ok", "thanks
 
 Stack: FastAPI, React + TypeScript + Tailwind (custom frontend, `frontend/`), provider-agnostic adapters (Ollama/Gemini), NumPy cosine index (no external DB), BM25 (`rank-bm25`), cross-encoder reranker (`BAAI/bge-reranker-base` via `transformers`). A Streamlit UI (`ui/app.py`) also ships as a lightweight secondary client.
 
-**Live demo:** see [Deploy your own copy](#deploy-your-own-copy) — this repo ships a Dockerfile that builds and serves the whole app as one Hugging Face Space.
+**Live demo: [dushyantsinghpawar-supportai.hf.space](https://dushyantsinghpawar-supportai.hf.space/)** — running on a free Hugging Face CPU Space; first request after a period of inactivity may take ~30-60s to wake up. See [Deploy your own copy](#deploy-your-own-copy) to publish your own from this repo.
 
 ---
 
@@ -341,9 +341,13 @@ The live demo is a single [Hugging Face Space](https://huggingface.co/spaces) us
 2. In the Space's **Settings → Variables and secrets**, add:
    - `PROVIDER=gemini` (variable) — Ollama can't run on free hosting.
    - `GEMINI_API_KEY=<your key>` (secret) — get one free at [aistudio.google.com/apikey](https://aistudio.google.com/apikey).
-   - Optionally override `USE_RERANKER`, `USE_BM25`, etc. (defaults from `.env.example` apply otherwise).
-3. Push this repo to the Space's git remote, e.g. `git remote add hf-space https://huggingface.co/spaces/<you>/<space-name>` then `git push hf-space main`. This is a one-time/manual push, not auto-sync — re-push after future changes, or wire up HF's GitHub Actions sync action if you want continuous deployment.
+   - `USE_RERANKER=true` (variable) — **important:** `.env.example`'s values are just a local template, never read by the deployed app. Every toggle defaults to its code-level default (`app/rag_pipeline.py`) unless you set it as a Space variable, and the reranker's default is `false`. Skipping this silently deploys without the cross-encoder — no error, just `rerank_score: null` in every response.
+   - Optionally override `USE_BM25`, `RRF_K`, `CE_MARGIN`, etc. the same way.
+3. Get the code there, either way:
+   - **Git**: `git remote add hf-space https://huggingface.co/spaces/<you>/<space-name>` then `git push hf-space main`. One-time/manual push, not auto-sync — re-push after future changes, or wire up HF's GitHub Actions sync action for continuous deployment.
+   - **API** (no git credentials needed): `huggingface_hub.HfApi().upload_folder(folder_path=".", repo_id="<you>/<space-name>", repo_type="space")` — this is what was actually used to deploy the live demo above. Exclude `.git`, `node_modules`, `frontend/dist`, and `.env` from whatever you upload (the Dockerfile rebuilds the frontend fresh).
 4. First query after the Space wakes from sleep (free tier) may take ~30–60s while it loads the reranker model and builds the index — expected, not a bug.
+5. After changing any secret/variable, **restart the Space** (Settings → Restart, or `HfApi().restart_space(repo_id)`) — a running container doesn't pick up new env vars until it restarts.
 
 Verify the image locally before pushing — this is exactly what the Space runs:
 
